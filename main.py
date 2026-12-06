@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Starter runner for the blind denoising Extension.
+"""Blind classical single-image denoising entry point.
 
-Students should replace only ``denoise_image`` (and add their own helpers).
-The submitted program must produce one grayscale PNG with the same filename and
-dimensions as every input image.
+Processes every grayscale PNG in ``--input-dir`` independently and writes one
+8-bit grayscale PNG with matching filename and dimensions to ``--output-dir``.
 """
 
 from __future__ import annotations
@@ -13,23 +12,14 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import median_filter, uniform_filter
+
+from denoiser import denoise_image_with_info
 
 
 def denoise_image(noisy: np.ndarray) -> np.ndarray:
-    """Example baseline. Replace this function with an adaptive method.
-
-    This simple detector estimates the proportion of extreme pixels. It uses a
-    3x3 median filter when impulse noise appears likely and a 3x3 arithmetic
-    mean otherwise. Students are expected to improve its detection, selection,
-    window sizing, local adaptation, or combination strategy.
-    """
-    extreme_fraction = np.mean((noisy <= 5) | (noisy >= 250))
-    if extreme_fraction > 0.02:
-        restored = median_filter(noisy, size=3, mode="reflect")
-    else:
-        restored = uniform_filter(noisy.astype(np.float32), size=3, mode="reflect")
-    return np.rint(np.clip(restored, 0, 255)).astype(np.uint8)
+    """Blindly denoise a single 2D grayscale uint8 image using classical filters."""
+    restored, _, _ = denoise_image_with_info(noisy)
+    return restored
 
 
 def run(input_dir: Path, output_dir: Path) -> None:
